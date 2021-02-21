@@ -9,7 +9,8 @@ enum class GameMode {
     DROPSHOT,
     HOOPS,
     SPIKE_RUSH,
-    HEATSEEKER
+    HEATSEEKER,
+    GRIDIRON
 }
 
 object GameModeSniffer {
@@ -31,6 +32,8 @@ object GameModeSniffer {
             gameMode = GameMode.HOOPS
         } else if (mode == rlbot.flat.GameMode.Heatseeker){
             gameMode = GameMode.HEATSEEKER
+        } else if (mode.toInt() == 6) {
+            gameMode = GameMode.GRIDIRON
         } else {
             gameMode = GameMode.SOCCER
         }

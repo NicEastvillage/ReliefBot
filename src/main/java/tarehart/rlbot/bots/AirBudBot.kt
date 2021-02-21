@@ -2,8 +2,9 @@ package tarehart.rlbot.bots
 
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.tactics.TacticsAdvisor
+import java.net.URI
 
-class AirBudBot(team: Team, playerIndex: Int) : TacticalBot(team, playerIndex) {
+class AirBudBot(team: Team, playerIndex: Int, matchcommsUrl: URI?) : TacticalBot(team, playerIndex, matchcommsUrl) {
 
     override fun getNewTacticsAdvisor(input: AgentInput): TacticsAdvisor {
         return AirBudTacticsAdvisor(input)

@@ -7,10 +7,7 @@ import tarehart.rlbot.bots.ReliefBot
 import tarehart.rlbot.bots.TacticalBot
 import tarehart.rlbot.bots.Team
 import tarehart.rlbot.integration.asserts.AssertStatus
-import tarehart.rlbot.integration.metrics.TimeMetric
-import tarehart.rlbot.time.Duration
 import tarehart.rlbot.ui.DisplayFlags
-import java.lang.AssertionError
 
 class ReliefBotTestHarness(private val testCase: StateSettingTestCase) {
 
@@ -43,7 +40,7 @@ class ReliefBotTestHarness(private val testCase: StateSettingTestCase) {
 
         System.out.println("Booting up ReliefBot")
         DisplayFlags.init()
-        botInstance = ReliefBot(Team.BLUE, STANDARD_PLAYER_INDEX)
+        botInstance = ReliefBot(Team.BLUE, STANDARD_PLAYER_INDEX, null)
         botInstance.currentPlan = testCase.initialPlan
         botManager.ensureBotRegistered(STANDARD_PLAYER_INDEX, Team.BLUE.ordinal) { botInstance }
 

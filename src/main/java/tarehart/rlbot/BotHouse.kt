@@ -9,6 +9,7 @@ import java.awt.Component.CENTER_ALIGNMENT
 import java.awt.Font
 import java.awt.Toolkit
 import java.awt.event.ActionListener
+import java.net.URI
 import javax.swing.*
 import javax.swing.border.EmptyBorder
 
@@ -20,7 +21,7 @@ object BotHouse {
     var debugMode = false
     var disableDriving = false
 
-    fun start(port: Int) {
+    fun start(port: Int, matchcommsUrl: URI?) {
 
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
@@ -32,7 +33,7 @@ object BotHouse {
         DisplayFlags.init()
 
         botManager.setRefreshRate(120)
-        val pythonInterface = PyInterface(port, botManager, bots)
+        val pythonInterface = PyInterface(port, botManager, bots, matchcommsUrl)
         Thread { pythonInterface.start() }.start()
 
         startWindow(port, botManager)

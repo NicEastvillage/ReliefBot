@@ -4,11 +4,12 @@ import rlbot.Bot
 import rlbot.manager.BotManager
 import rlbot.pyinterop.SocketServer
 import tarehart.rlbot.bots.*
+import java.net.URI
 
 /**
  * The public methods of this class will be called directly from the python component of the RLBot framework.
  */
-class PyInterface(port: Int, botManager: BotManager, private val bots: MutableMap<Int, BaseBot>) :
+class PyInterface(port: Int, botManager: BotManager, private val bots: MutableMap<Int, BaseBot>, private val matchcommsUrl: URI?) :
         SocketServer(port, botManager) {
 
     override fun initBot(index: Int, botType: String, team: Int): Bot {
@@ -16,15 +17,15 @@ class PyInterface(port: Int, botManager: BotManager, private val bots: MutableMa
         val teamEnum = AgentInput.teamFromInt(team)
 
         if (botType.startsWith("AdversityBot")) {
-            newBot = AdversityBot(teamEnum, index)
+            newBot = AdversityBot(teamEnum, index, matchcommsUrl)
         } else if (botType.startsWith("Air Bud")) {
-            newBot = AirBudBot(teamEnum, index)
+            newBot = AirBudBot(teamEnum, index, matchcommsUrl)
         } else if (botType.startsWith("TargetBot")) {
-            newBot = TargetBot(teamEnum, index)
+            newBot = TargetBot(teamEnum, index, matchcommsUrl)
         } else if (botType.startsWith("CarryBot")) {
-            newBot = CarryBot(teamEnum, index)
+            newBot = CarryBot(teamEnum, index, matchcommsUrl)
         } else {
-            newBot = ReliefBot(teamEnum, index)
+            newBot = ReliefBot(teamEnum, index, matchcommsUrl)
         }
 
         bots[index] = newBot

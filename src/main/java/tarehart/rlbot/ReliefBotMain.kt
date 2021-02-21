@@ -1,10 +1,16 @@
 package tarehart.rlbot
 
+import java.net.URI
+
 const val DEFAULT_PORT = 22868
 
 fun main(args: Array<String>) {
     val port = readPortFromArgs(args) ?: DEFAULT_PORT
-    BotHouse.start(port)
+    var matchcommsUrl: URI? = null
+    if (args.size >= 3 && args[1] == "--matchcomms-url") {
+        matchcommsUrl = URI(args[2])
+    }
+    BotHouse.start(port, matchcommsUrl)
 }
 
 fun readPortFromArgs(args: Array<String>): Int? {

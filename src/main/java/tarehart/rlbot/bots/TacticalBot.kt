@@ -9,8 +9,9 @@ import tarehart.rlbot.planning.SteerUtil
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.tactics.*
 import java.awt.Color
+import java.net.URI
 
-abstract class TacticalBot(team: Team, playerIndex: Int) : BaseBot(team, playerIndex) {
+abstract class TacticalBot(team: Team, playerIndex: Int, val matchcommsUrl: URI?) : BaseBot(team, playerIndex) {
 
     private lateinit var tacticsAdvisor: TacticsAdvisor
     private val bundleListeners = ArrayList<BundleListener>()
@@ -89,6 +90,10 @@ abstract class TacticalBot(team: Team, playerIndex: Int) : BaseBot(team, playerI
             GameMode.HEATSEEKER -> {
                 println("Game Mode: Heat Seeker")
                 SoccerTacticsAdvisor(input)
+            }
+            GameMode.GRIDIRON -> {
+                println("Game Mode: Gridiron")
+                SpikeRushTacticsAdvisor()
             }
         }
     }

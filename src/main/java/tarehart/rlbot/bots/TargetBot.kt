@@ -5,9 +5,7 @@ import tarehart.rlbot.AgentInput
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.hoops.HoopsZone
-import tarehart.rlbot.intercept.strike.AerialStrike
 import tarehart.rlbot.intercept.strike.SideHitStrike
-import tarehart.rlbot.math.SpaceTime
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.SetPieces
@@ -17,9 +15,10 @@ import tarehart.rlbot.steps.state.ResetLoop
 import tarehart.rlbot.steps.state.SetStateStep
 import tarehart.rlbot.steps.state.StateVector
 import tarehart.rlbot.time.Duration
+import java.net.URI
 import kotlin.math.PI
 
-class TargetBot(team: Team, playerIndex: Int) : BaseBot(team, playerIndex) {
+class TargetBot(team: Team, playerIndex: Int, matchcommsUrl: URI?) : BaseBot(team, playerIndex) {
 
     private val demolishTestLoop = ResetLoop({
             GameState()

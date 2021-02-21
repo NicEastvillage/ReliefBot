@@ -9,9 +9,10 @@ import tarehart.rlbot.steps.*
 import tarehart.rlbot.steps.blind.BlindStep
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
+import java.net.URI
 import java.util.*
 
-class CarryBot(team: Team, playerIndex: Int) : TacticalBot(team, playerIndex) {
+class CarryBot(team: Team, playerIndex: Int, matchcommsUrl: URI?) : TacticalBot(team, playerIndex, matchcommsUrl) {
     override fun getOutput(bundle: TacticalBundle): AgentOutput {
 
         val input = bundle.agentInput
