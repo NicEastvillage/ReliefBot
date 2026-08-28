@@ -1,0 +1,16 @@
+#:schema https://rlbot.org/schemas/agent.json
+[settings]
+agent_id = "tarehart/reliefbot"
+name = "ReliefBot"
+loadout_file = "relief.loadout.toml"
+logo_file = "relief_bot.png"
+run_command = "..\\..\\..\\gradlew.bat run"
+hivemind = true
+
+[details]
+developer = "tarehart, noodle beard, NeverCast"
+description = "ReliefBot is one of the oldest bots and a jack of all trades. He's the Mario of RLBot."
+fun_fact = "ReliefBot has raised over $1000 for directrelief.org."
+source_link = "https://github.com/tarehart/ReliefBot"
+language = "Kotlin"
+tags = ["1v1", "teamplay", "hoops", "dropshot", "snow-day", "spike-rush", "heatseeker"]

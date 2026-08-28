@@ -1,0 +1,16 @@
+#:schema https://rlbot.org/schemas/agent.json
+[settings]
+agent_id = "tarehart/reliefbot"
+name = "AdversityBot"
+loadout_file = "adversity.loadout.toml"
+logo_file = "adversity_bot.png"
+run_command = "..\\..\\..\\gradlew.bat run"
+hivemind = true
+
+[details]
+developer = "tarehart, noodle beard, NeverCast"
+description = "Air Bud loves going for aerials, and chipping up the ball for his teammates. Ain't no rules says a bot can't play Rocket League!"
+fun_fact = "Air Bud is the Golden Retriever version of ReliefBot. They use a common code base."
+source_link = "https://github.com/tarehart/ReliefBot"
+language = "Kotlin"
+tags = ["1v1", "teamplay", "hoops", "dropshot", "snow-day", "spike-rush", "heatseeker"]
