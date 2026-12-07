@@ -1,8 +1,8 @@
 package tarehart.rlbot.routing
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.FieldInfo
-import rlbot.flat.GameTickPacket
+import rlbot.commons.render.Color
+import rlbot.flat.FieldInfoT
+import rlbot.flat.GamePacketT
 import tarehart.rlbot.carpredict.AccelerationModel
 import tarehart.rlbot.input.BoostData
 import tarehart.rlbot.input.BoostPad
@@ -15,8 +15,6 @@ import tarehart.rlbot.planning.SteerUtil
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
-import java.awt.Color
-import java.util.*
 
 object BoostAdvisor {
 
@@ -31,17 +29,14 @@ object BoostAdvisor {
 
     val boostData = BoostData(fullBoosts, smallBoosts)
 
-    private fun loadFieldInfo(fieldInfo: FieldInfo) {
-
+    fun initialize(fieldInfo: FieldInfoT) {
         orderedBoosts.clear()
         fullBoosts.clear()
         smallBoosts.clear()
 
-        for (i in 0 until fieldInfo.boostPadsLength()) {
-            val pad = fieldInfo.boostPads(i)
-            val spawn = BoostPad(Vector3.fromFlat(pad.location()), pad.isFullBoost)
+        for (pad in fieldInfo.boostPads) {
+            val spawn = BoostPad(Vector3(pad.location), pad.isFullBoost)
             orderedBoosts.add(spawn)
-            //println("orderBoosts[" + i + "] null?: " + (spawn == null))
             if (spawn.isFullBoost) {
                 fullBoosts.add(spawn)
             } else {
@@ -50,31 +45,17 @@ object BoostAdvisor {
         }
     }
 
-    fun loadGameTickPacket(packet: GameTickPacket, currentTime: GameTime) {
-
-        if (packet.boostPadStatesLength() > orderedBoosts.size) {
-            synchronized (boostData) {
-                loadFieldInfo(RLBotDll.getFieldInfo())
-            }
-        }
-
-        for (i in 0 until packet.boostPadStatesLength()) {
-            val boost = packet.boostPadStates(i)
+    fun loadGameTickPacket(packet: GamePacketT, currentTime: GameTime) {
+        for ((i, padState) in packet.boostPads.withIndex()) {
             try {
                 val existingPad = orderedBoosts[i] // existingPad is also referenced from the fullBoosts and smallBoosts lists
-                existingPad.isActive = boost.isActive
+                existingPad.isActive = padState.isActive
 
-                // TODO: is the boost timer really expressed in milliseconds?
-                existingPad.activeTime = if (boost.isActive) currentTime else getBoostEta(boost.timer(), existingPad.isFullBoost, currentTime)
+                existingPad.activeTime = if (padState.isActive) currentTime else currentTime + Duration.ofSeconds(padState.timer)
             } catch (e: IndexOutOfBoundsException) {
-                println("existingPad unexpectedly null. index: " + i + ", boostPadStatesLength(): " + packet.boostPadStatesLength())
+                println("ExistingPad unexpectedly null. index: " + i + ", packet boost pad count: " + packet.boostPads.size)
             }
         }
-    }
-
-    fun getBoostEta(boostTimer:Float, fullBoost:Boolean, currentTime: GameTime): GameTime {
-        val respawnTime = if (fullBoost) 10.0 else 5.0
-        return currentTime + Duration.ofSeconds(respawnTime - boostTimer)
     }
 
     fun getBoostWaypoint(car: CarData, waypoint: Vector2) : Vector2? {
@@ -95,7 +76,6 @@ object BoostAdvisor {
     private fun getClosestBoost(car: CarData, distancePlot: DistancePlot, waypoint: Vector2) : BoostPad? {
         val closeFullBoosts = boostData.fullBoosts.sortedBy { it.location.flatten().distance(car.position.flatten()) }.subList(0, 2)
         val closeSmallBoosts = boostData.smallBoosts.sortedBy { it.location.flatten().distance(car.position.flatten()) }.subList(0, 5)
-
 
         return (closeFullBoosts + closeSmallBoosts)
                 .filter { it.isActive && isEnRoute(car, it, waypoint) }

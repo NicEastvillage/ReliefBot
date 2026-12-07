@@ -1,5 +1,6 @@
 package tarehart.rlbot.hoops.tacticalstate
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -8,6 +9,7 @@ import tarehart.rlbot.math.VectorUtil
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.physics.ArenaModel
 import tarehart.rlbot.planning.*
+import tarehart.rlbot.quickchat.QuickChatManager
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.steps.GetBoostStep
 import tarehart.rlbot.steps.GoForKickoffStep
@@ -22,11 +24,10 @@ import tarehart.rlbot.steps.wall.WallTouchStep
 import tarehart.rlbot.tactics.*
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.ui.DisplayFlags
-import java.awt.Color
 
-abstract class HoopsStateMachineTacticsAdvisor : TacticsAdvisor {
+abstract class HoopsStateMachineTacticsAdvisor(private val quickChatting: QuickChatManager) : TacticsAdvisor {
 
-    private var currentState : TacticalState = IdleState()
+    private var currentState : TacticalState = IdleState(quickChatting)
 
     override fun suitableGameModes(): Set<GameMode> {
         return setOf(GameMode.HOOPS)
@@ -71,7 +72,7 @@ abstract class HoopsStateMachineTacticsAdvisor : TacticsAdvisor {
                 RenderUtil.drawSquare(car.renderer, GoalUtil.getEnemyGoal(input.team).scorePlane, HoopsGoal.RADIUS, Color.PINK)
             }
             return RetryableViableStepPlan(Posture.NEUTRAL, "We're about to score", GetOnDefenseStep())
-                    .withStep(DemolishEnemyStep())
+                    .withStep(DemolishEnemyStep(quickChatting))
                     .withStep(GetBoostStep())
         }
 

@@ -13,10 +13,16 @@ class Vector3(x: Number = 0, y: Number = 0, z: Number = 0) {
 
     val isZero = (x == 0 && y == 0 && z == 0)
 
-    constructor(flatVec: rlbot.flat.Vector3): this(
-            -flatVec.x() / PACKET_DISTANCE_TO_CLASSIC,
-            flatVec.y() / PACKET_DISTANCE_TO_CLASSIC,
-            flatVec.z() / PACKET_DISTANCE_TO_CLASSIC)
+    constructor(flatVec: rlbot.flat.Vector3T): this(
+            -flatVec.x / PACKET_DISTANCE_TO_CLASSIC,
+            flatVec.y / PACKET_DISTANCE_TO_CLASSIC,
+            flatVec.z / PACKET_DISTANCE_TO_CLASSIC)
+
+    fun toPacket() = rlbot.commons.math.Vector3(
+        -x * PACKET_DISTANCE_TO_CLASSIC,
+        y * PACKET_DISTANCE_TO_CLASSIC,
+        z * PACKET_DISTANCE_TO_CLASSIC
+    )
 
     operator fun plus(other: Vector3): Vector3 {
         return Vector3(x + other.x, y + other.y, z + other.z)
@@ -168,10 +174,5 @@ class Vector3(x: Number = 0, y: Number = 0, z: Number = 0) {
         val UP = Vector3(0.0, 0.0, 1.0)
         val DOWN = Vector3(0.0, 0.0, -1.0)
         val ZERO = Vector3()
-
-        fun fromFlat(v: rlbot.flat.Vector3T): Vector3 {
-            // Invert the X value so that the axes make more sense.
-            return Vector3(-v.x / PACKET_DISTANCE_TO_CLASSIC, v.y / PACKET_DISTANCE_TO_CLASSIC, v.z / PACKET_DISTANCE_TO_CLASSIC)
-        }
     }
 }

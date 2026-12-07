@@ -1,15 +1,17 @@
 package tarehart.rlbot.hoops.tacticalstate
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.QuickChatSelection
-import rlbot.render.NamedRenderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.AgentOutput
+import tarehart.rlbot.BotHouse
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.hoops.HoopsZone
 import tarehart.rlbot.hoops.HoopsZoneTeamless
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.Posture
 import tarehart.rlbot.planning.SteerUtil
+import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.routing.BoostAdvisor
 import tarehart.rlbot.steps.GetBoostStep
 import tarehart.rlbot.steps.WhileConditionStep
@@ -18,10 +20,9 @@ import tarehart.rlbot.steps.strikes.InterceptStep
 import tarehart.rlbot.steps.strikes.MidairStrikeStep
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.ui.DisplayFlags
-import java.awt.Color
 import java.util.function.Predicate
 
-class KickoffState : TacticalState {
+class KickoffState(private val quickChatting: QuickChatManager) : TacticalState {
 
     enum class KickoffStyle {
         // The kickoff has not yet been determined
@@ -49,22 +50,22 @@ class KickoffState : TacticalState {
     }
 
     private var kickoffHasBegun = false
-    private var kickoffRenderer: NamedRenderer? = null
+    private var kickoffRenderer: Renderer? = null
     private var kickoffStyle = KickoffStyle.INDETERMINATE
 
 
     override fun muse(bundle: TacticalBundle): TacticalState {
         val input = bundle.agentInput
         if (!input.ballPosition.flatten().isZero || input.myCarData.position.z > 5) {
-            return IdleState()
+            return IdleState(quickChatting)
         } else if (input.ballPosition.flatten().isZero && input.ballVelocity.isZero && kickoffHasBegun) {
             println("Kickoff restarted")
             // The kickoff has restarted
-            return KickoffState()
+            return KickoffState(quickChatting)
         }
 
         if (kickoffRenderer == null && !kickoffHasBegun) {
-            kickoffRenderer = NamedRenderer("hoopsKickoffRenderer${input.bot.index}")
+            kickoffRenderer = Renderer(BotHouse.rlbot, "hoopsKickoffRenderer${input.bot.playerIndex}")
         }
 
         if (!kickoffHasBegun && input.ballPosition.z > 2) {
@@ -74,29 +75,29 @@ class KickoffState : TacticalState {
 
         if (kickoffRenderer != null) {
             if (kickoffHasBegun) {
-                kickoffRenderer!!.eraseFromScreen()
+                kickoffRenderer!!.clearAll()
                 kickoffRenderer = null
             } else {
-                kickoffRenderer!!.startPacket()
+                kickoffRenderer!!.begin()
                 for (zone in HoopsZone.values()) {
                     if(DisplayFlags[DisplayFlags.HOOPS_KICKOFF] == 1) {
                         if (zone.toString().contains("ORANGE")) {
-                            kickoffRenderer!!.drawRectangle3d(Color.ORANGE, zone.center, 10, 10, true)
+                            kickoffRenderer!!.drawRect3D(zone.center.toPacket(), 10f, 10f, Color.ORANGE)
                         } else if (zone == HoopsZone.KICKOFF_BLUE_FORWARD_LEFT) {
-                            kickoffRenderer!!.drawRectangle3d(Color.BLUE, zone.center, 10, 10, true)
+                            kickoffRenderer!!.drawRect3D(zone.center.toPacket(), 10f, 10f, Color.BLUE)
                         }
                     }
                 }
-                kickoffRenderer!!.finishAndSend()
+                kickoffRenderer!!.end()
             }
         }
 
         if (kickoffStyle == KickoffStyle.INDETERMINATE) {
             determineKickoffStyle(bundle)
             if (kickoffStyle in arrayOf(KickoffStyle.CENTER, KickoffStyle.FORWARD_STANDARD, KickoffStyle.WIDE_KICKOFF)) {
-                RLBotDll.sendQuickChat(input.playerIndex, false, QuickChatSelection.Information_IGotIt)
+                quickChatting.send(QuickChatValues.I_GOT_IT)
             } else if (kickoffStyle != KickoffStyle.INDETERMINATE){
-                RLBotDll.sendQuickChat(input.playerIndex, false, QuickChatSelection.Information_AllYours)
+                quickChatting.send(QuickChatValues.ALL_YOURS)
             }
             print("Kickoff Style")
             println(kickoffStyle.toString())
@@ -198,10 +199,10 @@ class KickoffState : TacticalState {
                 val closestSmallBoost = BoostAdvisor.boostData.smallBoosts.sortedBy { it.location.distance(input.myCarData.position) }.first()
 
                 if(DisplayFlags[DisplayFlags.HOOPS_KICKOFF] == 1) {
-                    val boostRenderer = NamedRenderer("kickoffTargetRenderer")
-                    boostRenderer.startPacket()
-                    boostRenderer.drawRectangle3d(Color.WHITE, closestSmallBoost.location, 15, 15, true)
-                    boostRenderer.finishAndSend()
+                    val boostRenderer = Renderer(BotHouse.rlbot, "kickoffTargetRenderer")
+                    boostRenderer.begin()
+                    boostRenderer.drawRect3D(closestSmallBoost.location.toPacket(), 15f, 15f, Color.WHITE)
+                    boostRenderer.end()
                 }
 
                 return Plan()

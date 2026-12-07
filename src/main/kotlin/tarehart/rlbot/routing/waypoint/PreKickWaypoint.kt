@@ -1,6 +1,7 @@
 package tarehart.rlbot.routing.waypoint
 
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.math.Plane
@@ -10,7 +11,6 @@ import tarehart.rlbot.physics.DistancePlot
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.time.GameTime
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
 
 abstract class PreKickWaypoint(
         val position: Vector2,

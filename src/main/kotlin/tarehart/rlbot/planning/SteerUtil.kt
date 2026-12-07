@@ -1,5 +1,6 @@
 package tarehart.rlbot.planning
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.carpredict.AccelerationModel
 import tarehart.rlbot.input.CarData
@@ -19,8 +20,6 @@ import tarehart.rlbot.tactics.TacticsTelemetry
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.ManeuverMath
 import tarehart.rlbot.ui.DisplayFlags
-import java.awt.Color
-import java.util.*
 
 object SteerUtil {
 
@@ -301,7 +300,7 @@ object SteerUtil {
         }
 
         if (greedy && distanceToIntercept > 40 && car.boost < 75) {
-            waypoint = Optional.ofNullable(BoostAdvisor.getBoostWaypoint(car, waypoint)).orElse(waypoint)
+            waypoint = BoostAdvisor.getBoostWaypoint(car, waypoint) ?: waypoint
         }
 
         val agentOutput = SteerUtil.steerTowardGroundPosition(car, waypoint, detourForBoost = false)

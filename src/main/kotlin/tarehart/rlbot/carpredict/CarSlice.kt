@@ -1,13 +1,13 @@
 package tarehart.rlbot.carpredict
 
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.input.CarHitbox
 import tarehart.rlbot.input.CarOrientation
 import tarehart.rlbot.math.Ray
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.time.GameTime
-import java.awt.Color
 
 data class CarSlice(
         val space: Vector3,
@@ -27,10 +27,10 @@ data class CarSlice(
     val toSide: Vector3 by lazy { orientation.rightVector * (hitbox.width / 2) }
 
     fun render(renderer: Renderer, color: Color) {
-        renderer.drawLine3d(color, toRoof + toNose + toSide + hitboxCenterWorld, toRoof + toNose - toSide + hitboxCenterWorld)
-        renderer.drawLine3d(color, toRoof + toNose + toSide + hitboxCenterWorld, toRoof - toNose + toSide + hitboxCenterWorld)
-        renderer.drawLine3d(color, toRoof + toNose - toSide + hitboxCenterWorld, toRoof - toNose - toSide + hitboxCenterWorld)
-        renderer.drawLine3d(color, toRoof - toNose + toSide + hitboxCenterWorld, toRoof - toNose - toSide + hitboxCenterWorld)
+        renderer.drawLine3D((toRoof + toNose + toSide + hitboxCenterWorld).toPacket(), (toRoof + toNose - toSide + hitboxCenterWorld).toPacket(), color)
+        renderer.drawLine3D((toRoof + toNose + toSide + hitboxCenterWorld).toPacket(), (toRoof - toNose + toSide + hitboxCenterWorld).toPacket(), color)
+        renderer.drawLine3D((toRoof + toNose - toSide + hitboxCenterWorld).toPacket(), (toRoof - toNose - toSide + hitboxCenterWorld).toPacket(), color)
+        renderer.drawLine3D((toRoof - toNose + toSide + hitboxCenterWorld).toPacket(), (toRoof - toNose - toSide + hitboxCenterWorld).toPacket(), color)
     }
 
     /**

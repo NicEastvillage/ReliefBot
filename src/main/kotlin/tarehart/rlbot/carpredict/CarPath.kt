@@ -1,11 +1,11 @@
 package tarehart.rlbot.carpredict
 
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.math.Plane
 import tarehart.rlbot.math.VectorUtil
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.rendering.RenderUtil
-import java.awt.Color
 import java.util.*
 
 class CarPath {

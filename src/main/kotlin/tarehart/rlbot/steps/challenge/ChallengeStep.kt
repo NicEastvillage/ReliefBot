@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.challenge
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.math.Plane
@@ -15,11 +16,9 @@ import tarehart.rlbot.steps.strikes.FlexibleKickStep
 import tarehart.rlbot.steps.strikes.InterceptStep
 import tarehart.rlbot.steps.strikes.KickAwayFromOwnGoal
 import java.awt.BasicStroke
-import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Line2D
 import kotlin.math.max
-import kotlin.math.min
 
 class ChallengeStep: NestedPlanStep() {
 
@@ -74,8 +73,10 @@ class ChallengeStep: NestedPlanStep() {
         }
 
         val renderer = car.renderer
-        RenderUtil.drawSquare(renderer, Plane(enemyShotLine.normaliseCopy(), enemyContact.space), 1.0, Color(0.8f, 0.0f, 0.8f))
-        RenderUtil.drawSquare(renderer, Plane(enemyShotLine.normaliseCopy(), enemyContact.space), 1.5, Color(0.8f, 0.0f, 0.8f))
+        RenderUtil.drawSquare(renderer, Plane(enemyShotLine.normaliseCopy(), enemyContact.space), 1.0,
+            Color(200, 0, 200)
+        )
+        RenderUtil.drawSquare(renderer, Plane(enemyShotLine.normaliseCopy(), enemyContact.space), 1.5, Color(200, 0, 200))
         RenderUtil.drawSphere(renderer, defensiveNode.withZ(1.0), 1.5, Color.BLUE)
 
         // If we're too greedy, we'll be late to kickoffs
@@ -87,7 +88,7 @@ class ChallengeStep: NestedPlanStep() {
         super.drawDebugInfo(graphics)
 
         latestDefensiveNode?.let {
-            graphics.color = Color(73, 111, 73)
+            graphics.color = java.awt.Color(73, 111, 73)
             graphics.stroke = BasicStroke(1f)
 
             val (x, y) = it

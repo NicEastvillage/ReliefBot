@@ -18,7 +18,7 @@ object BotHouse {
 
     private val bots: MutableMap<Int, BaseBot> = mutableMapOf()
     val rlbot = RLBotInterface()
-    val botManager = BotManager(rlbot, "tarehart/reliefbot", ReliefFamilyFactory)
+    val botManager = MyBotManager(rlbot)
     var debugMode = false
     var disableDriving = false
 

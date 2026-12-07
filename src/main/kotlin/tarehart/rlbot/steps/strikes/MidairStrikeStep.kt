@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.strikes
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.bots.Team
@@ -27,7 +28,6 @@ import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
 import tarehart.rlbot.tuning.BotLog
 import tarehart.rlbot.ui.ArenaDisplay
-import java.awt.Color
 import java.awt.Graphics2D
 
 class MidairStrikeStep(private val timeInAirAtStart: Duration,
@@ -181,7 +181,7 @@ class MidairStrikeStep(private val timeInAirAtStart: Duration,
         super.drawDebugInfo(graphics)
 
         intercept?.let {
-            ArenaDisplay.drawBall(it.space, graphics, Color(23, 194, 8))
+            ArenaDisplay.drawBall(it.space, graphics, java.awt.Color(23, 194, 8))
         }
     }
 

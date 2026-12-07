@@ -1,27 +1,29 @@
 package tarehart.rlbot.hoops.tacticalstate
 
-import rlbot.render.NamedRenderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
+import tarehart.rlbot.BotHouse
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.planning.Plan
+import tarehart.rlbot.quickchat.QuickChatManager
 import tarehart.rlbot.rendering.RenderUtil
-import java.awt.Color
 
-class IdleState : TacticalState {
+class IdleState(private val quickChatting: QuickChatManager) : TacticalState {
 
-    val idleRenderer = NamedRenderer("hoopsIdleRenderer")
+    val idleRenderer = Renderer(BotHouse.rlbot, "hoopsIdleRenderer")
 
     override fun muse(bundle: TacticalBundle): TacticalState {
         val situation = bundle.tacticalSituation
         val input = bundle.agentInput
         if (input.ballPosition.flatten().isZero) {
-            return KickoffState()
+            return KickoffState(quickChatting)
         }
 
-        idleRenderer.startPacket()
+        idleRenderer.begin()
         RenderUtil.drawPath(idleRenderer, situation.ballPath.slices.map {
             it.space
         }, Color.WHITE)
-        idleRenderer.finishAndSend()
+        idleRenderer.end()
         return this
     }
 

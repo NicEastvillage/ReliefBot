@@ -13,6 +13,9 @@ enum class Team {
     val side: Int
         get() = if (this == BLUE) -1 else 1
 
+    val index: Long
+        get() = if (this == BLUE) 0 else 1
+
     fun ownsPosition(position: Vector3): Boolean {
         return position.y * side > 0
     }

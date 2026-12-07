@@ -1,7 +1,7 @@
 package tarehart.rlbot.steps.strikes
 
-import rlbot.render.NamedRenderer
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.intercept.Intercept
 import tarehart.rlbot.math.Atan
@@ -16,7 +16,6 @@ import tarehart.rlbot.routing.waypoint.AnyFacingPreKickWaypoint
 import tarehart.rlbot.routing.waypoint.PreKickWaypoint
 import tarehart.rlbot.tuning.BotLog
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sign
@@ -40,7 +39,7 @@ object DirectedKickUtil {
         }
 
         val renderer = car.renderer
-        renderer.drawLine3d(Color.YELLOW, intercept.ballSlice.space, intercept.ballSlice.space + chipOption.velocity)
+        renderer.drawLine3D(intercept.ballSlice.space.toPacket(), (intercept.ballSlice.space + chipOption.velocity).toPacket(), Color.YELLOW)
         chipOption.carSlice.render(renderer, Color.YELLOW)
         RenderUtil.drawCircle(renderer, chipOption.chipCircle, chipOption.impactPoint.z, Color.WHITE)
 
@@ -84,7 +83,8 @@ object DirectedKickUtil {
      * strikeTravel: The distance between the dodgePosition to the car's position at the moment of ball contact
      */
     fun getAngledWaypoint(intercept: Intercept, arrivalSpeed: Float, approachVsKickForceAngle:Float,
-                          carPosition: Vector2, carPositionAtContact: Vector2, shallowAngleThreshold: Float, renderer: Renderer): PreKickWaypoint? {
+                          carPosition: Vector2, carPositionAtContact: Vector2, shallowAngleThreshold: Float, renderer: Renderer
+    ): PreKickWaypoint? {
 
         val postDodgeVelocity = intercept.strikeProfile.getPostDodgeVelocity(arrivalSpeed)
 
@@ -97,8 +97,8 @@ object DirectedKickUtil {
         val dodgePositionToHop = (carPosition - dodgePosition).scaledToMagnitude(intercept.strikeProfile.preDodgeTime.seconds * arrivalSpeed)
         val hopPosition = dodgePosition + dodgePositionToHop
 
-        renderer.drawLine3d(Color.ORANGE, dodgePosition.withZ(intercept.space.z), carPositionAtContact.withZ(intercept.space.z))
-        renderer.drawLine3d(Color.YELLOW, hopPosition.withZ(ManeuverMath.BASE_CAR_Z), dodgePosition.withZ(intercept.space.z))
+        renderer.drawLine3D(dodgePosition.withZ(intercept.space.z).toPacket(), carPositionAtContact.withZ(intercept.space.z).toPacket(), Color.ORANGE)
+        renderer.drawLine3D(hopPosition.withZ(ManeuverMath.BASE_CAR_Z).toPacket(), dodgePosition.withZ(intercept.space.z).toPacket(), Color.YELLOW)
 
         return AnyFacingPreKickWaypoint(
                 position = hopPosition,

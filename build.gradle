@@ -27,7 +27,7 @@ test {
 
 dependencies {
     // Fetch the framework jar file
-    implementation 'org.rlbot.commons:rlbot-framework:3.1+'
+    implementation 'org.rlbot.commons:rlbot-framework:3.2+'
 
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.10'
 

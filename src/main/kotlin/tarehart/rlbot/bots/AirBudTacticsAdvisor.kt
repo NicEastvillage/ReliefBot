@@ -1,6 +1,5 @@
 package tarehart.rlbot.bots
 
-import tarehart.rlbot.AgentInput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.physics.ArenaModel
@@ -8,6 +7,8 @@ import tarehart.rlbot.planning.FirstViableStepPlan
 import tarehart.rlbot.planning.GoalUtil
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.Posture
+import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.steps.GetBoostStep
 import tarehart.rlbot.steps.GetOnOffenseStep
 import tarehart.rlbot.steps.GoForKickoffStep
@@ -21,7 +22,7 @@ import tarehart.rlbot.tactics.SoccerTacticsAdvisor
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog
 
-class AirBudTacticsAdvisor(input: AgentInput): SoccerTacticsAdvisor(input) {
+class AirBudTacticsAdvisor(quickChatting: QuickChatManager): SoccerTacticsAdvisor(quickChatting) {
 
     override fun suitableGameModes(): Set<GameMode> {
         return setOf(GameMode.SOCCER, GameMode.DROPSHOT, GameMode.HOOPS, GameMode.SPIKE_RUSH)
@@ -86,6 +87,7 @@ class AirBudTacticsAdvisor(input: AgentInput): SoccerTacticsAdvisor(input) {
 
         if (situation.scoredOnThreat != null && Posture.SAVE.canInterrupt(currentPlan)) {
             BotLog.println("Canceling current plan. Need to go for save!", input.playerIndex)
+            quickChatting.send(QuickChatValues.NOOOO, false)
             return SaveAdvisor.planSave(bundle, situation.scoredOnThreat)
         }
 

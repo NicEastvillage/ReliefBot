@@ -1,6 +1,6 @@
 package tarehart.rlbot.physics
 
-import rlbot.flat.BallPrediction
+import rlbot.flat.BallPredictionT
 import tarehart.rlbot.math.BallSlice
 import tarehart.rlbot.math.Plane
 import tarehart.rlbot.math.VectorUtil
@@ -22,15 +22,13 @@ class BallPath() {
     val endpoint: BallSlice
         get() = this.slices[this.slices.size - 1]
 
-    constructor(prediction: BallPrediction, endAtGoal: Boolean = false): this() {
+    constructor(prediction: BallPredictionT, endAtGoal: Boolean = false): this() {
 
         var scoreLocation: Vector3? = null
 
-        for (i in 0 until prediction.slicesLength()) {
-            val slice = prediction.slices(i)
-            val physics = slice.physics()
-
-            val location = Vector3.fromFlat(physics.location())
+        for ((i, slice) in prediction.slices.withIndex()) {
+            val physics = slice.physics
+            val location = Vector3(physics.location)
 
             if (endAtGoal && i > 0) {
                 val nearestGoal = GoalUtil.getNearestGoal(location)
@@ -46,9 +44,9 @@ class BallPath() {
 
             slices.add(BallSlice(
                     location,
-                    GameTime.fromGameSeconds(slice.gameSeconds().toDouble()),
-                    Vector3.fromFlat(physics.velocity()),
-                    Vector3.fromFlat(physics.angularVelocity())))
+                    GameTime.fromGameSeconds(slice.gameSeconds.toDouble()),
+                    Vector3(physics.velocity),
+                    Vector3(physics.angularVelocity)))
 
             if (scoreLocation != null) {
                 break
@@ -59,7 +57,7 @@ class BallPath() {
             // Add a dummy slice timed at the end of the prediction.
             slices.add(BallSlice(
                     scoreLocation,
-                    GameTime.fromGameSeconds(prediction.slices(prediction.slicesLength() - 1).gameSeconds().toDouble()),
+                    GameTime.fromGameSeconds(prediction.slices.last().gameSeconds.toDouble()),
                     Vector3.ZERO,
                     Vector3.ZERO))
         }

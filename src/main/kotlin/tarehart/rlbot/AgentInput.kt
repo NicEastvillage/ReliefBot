@@ -54,10 +54,10 @@ class AgentInput(
         // Flip the x-axis, same as all our other vector handling.
         // According to the game, when the spin vector is pointed at you, the ball is spinning clockwise.
         // However, we will invert this concept because the ode4j physics engine disagrees.
-        this.ballSpin = Vector3.fromFlat(ballPhysics.angularVelocity)
+        this.ballSpin = Vector3(ballPhysics.angularVelocity)
 
-        ballPosition = Vector3.fromFlat(ballPhysics.location)
-        ballVelocity = Vector3.fromFlat(ballPhysics.velocity)
+        ballPosition = Vector3(ballPhysics.location)
+        ballVelocity = Vector3(ballPhysics.velocity)
 
         chronometer.readInput(request.matchInfo.secondsElapsed.toDouble())
         time = chronometer.gameTime
@@ -114,7 +114,7 @@ class AgentInput(
                 team = teamFromLong(latestToucher.team),
                 playerIndex = request.players.indexOf(latestToucher),
                 time = GameTime.fromGameSeconds(latestToucher.latestTouch.gameSeconds),
-                position = Vector3.fromFlat(touch.location),
+                position = Vector3(touch.location),
                 normal = Vector3(-touch.normal.x, touch.normal.y, touch.normal.z),
             )
             return ballTouch
@@ -157,8 +157,8 @@ class AgentInput(
         )
 
         return CarData(
-                position = Vector3.fromFlat(playerInfo.physics.location),
-                velocity = Vector3.fromFlat(playerInfo.physics.velocity),
+                position = Vector3(playerInfo.physics.location),
+                velocity = Vector3(playerInfo.physics.velocity),
                 orientation = orientation,
                 spin = spinNew,
                 boost = playerInfo.boost,

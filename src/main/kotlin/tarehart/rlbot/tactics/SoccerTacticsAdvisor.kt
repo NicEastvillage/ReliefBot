@@ -1,7 +1,6 @@
 package tarehart.rlbot.tactics
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.QuickChatSelection
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.bots.Team
@@ -15,9 +14,9 @@ import tarehart.rlbot.physics.BallPath
 import tarehart.rlbot.planning.*
 import tarehart.rlbot.planning.Posture.*
 import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.steps.DribbleStep
 import tarehart.rlbot.steps.GetBoostStep
-import tarehart.rlbot.steps.GetOnOffenseStep
 import tarehart.rlbot.steps.GoForKickoffStep
 import tarehart.rlbot.steps.challenge.ChallengeStep
 import tarehart.rlbot.steps.defense.GetOnDefenseStep
@@ -29,11 +28,9 @@ import tarehart.rlbot.steps.teamwork.RotateBackToGoalStep
 import tarehart.rlbot.steps.teamwork.ShadowThePlayStep
 import tarehart.rlbot.steps.wall.DescendFromWallStep
 import tarehart.rlbot.steps.wall.WallTouchStep
-import tarehart.rlbot.tactics.TacticsAdvisor.Companion.getYAxisWrongSidedness
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog.println
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
 
 // TODO: Respect opponents less by only entering the challenge state if their velocity is toward their
 // expected intercept. This will lead to more aggression.
@@ -42,11 +39,10 @@ import java.awt.Color
 
 // TODO: Specific rotate out state which gathers big boost if possible
 
-open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
+open class SoccerTacticsAdvisor(protected val quickChatting: QuickChatManager): TacticsAdvisor {
 
     var goNuts = false
     val kickoffAdvisor = KickoffAdvisor()
-    val quickChatManager = QuickChatManager(input.playerIndex, input.team.ordinal)
 
     override fun suitableGameModes(): Set<GameMode> {
         return setOf(GameMode.SOCCER)
@@ -55,14 +51,13 @@ open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
     override fun findMoreUrgentPlan(bundle: TacticalBundle, currentPlan: Plan?): Plan? {
 
         val input = bundle.agentInput
-        quickChatManager.receive(input)
         val situation = bundle.tacticalSituation
         val car = input.myCarData
         val threatReport = ThreatAssessor.getThreatReport(bundle)
         val teamHasMeCovered = RotationAdvisor.teamHasMeCovered(bundle)
 
         if (teamHasMeCovered) {
-            car.renderer.drawString3d("Team has me covered", Color.GREEN, car.position, 2, 2)
+            car.renderer.drawText3D("Team has me covered", car.position.toPacket(), 2f, Color.GREEN)
         }
 
         if (currentPlan == null) {
@@ -92,6 +87,7 @@ open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
 
         if (situation.scoredOnThreat != null && SAVE.canInterrupt(currentPlan)) {
             println("Canceling current plan. Need to go for save!", input.playerIndex)
+            quickChatting.send(QuickChatValues.NOOOO, false)
             return SaveAdvisor.planSave(bundle, situation.scoredOnThreat)
         }
 
@@ -149,7 +145,7 @@ open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
                 && situation.expectedContact.intercept != null) {
 
             println("Canceling current plan. Shot opportunity!", input.playerIndex)
-            RLBotDll.sendQuickChat(car.playerIndex, true, QuickChatSelection.Information_IGotIt)
+            quickChatting.send(QuickChatValues.I_GOT_IT)
 
             return ShotAdvisor.planShot(bundle, situation.expectedContact.intercept)
         }
@@ -198,7 +194,7 @@ open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
 
         if (situation.expectedContact.intercept != null && situation.teamPlayerWithBestShot?.car == car &&
                 (situation.expectedContact.intercept.space.y - car.position.y) * car.team.side < 0) {
-            RLBotDll.sendQuickChat(car.playerIndex, true, QuickChatSelection.Information_IGotIt)
+            quickChatting.send(QuickChatValues.I_GOT_IT)
             return ShotAdvisor.planShot(bundle, situation.expectedContact.intercept)
         }
 
@@ -206,7 +202,7 @@ open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
             return Plan(NEUTRAL, "Overwhelming urge to dribble").withStep(DribbleStep())
         }
 
-        RLBotDll.sendQuickChat(car.playerIndex, true, QuickChatSelection.Information_GoForIt)
+        quickChatting.send(QuickChatValues.GO_FOR_IT)
 
         if (car.boost < 10) {
             return Plan(NEUTRAL, "Boost less than 10").withStep(GetBoostStep())
@@ -219,7 +215,7 @@ open class SoccerTacticsAdvisor(input: AgentInput): TacticsAdvisor {
         if (car.boost > 60) {
             val enemyTarget = DemolishEnemyStep.selectEnemyCar(bundle)
             if (enemyTarget != null && car.position.distance(enemyTarget.position) < 40) {
-                plan.withStep(DemolishEnemyStep())
+                plan.withStep(DemolishEnemyStep(quickChatting))
             }
         } else {
             plan.withStep(GetBoostStep())

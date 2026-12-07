@@ -1,13 +1,14 @@
 package tarehart.rlbot.planning
 
-import rlbot.render.Renderer
+import rlbot.commons.math.Vector2
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.steps.Step
 import tarehart.rlbot.steps.UnfailingStep
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
-import java.awt.Color
 import java.awt.Point
 
 /**
@@ -76,9 +77,11 @@ class RetryableViableStepPlan(
                     canceled = true
                     return null
                 }
-            }
 
-            nextStep()
+                PlanGuidance.CONTINUE -> {
+                    nextStep()
+                }
+            }
         }
 
         steps.forEach { it.reset() }
@@ -99,7 +102,7 @@ class RetryableViableStepPlan(
 
     private fun renderPlan(expiration: GameTime?, time: GameTime, renderer: Renderer) {
 
-        renderer.drawString2d(label, Color.CYAN, Point(400, 80), 1, 1)
+        renderer.drawText2D(label, Vector2(400f, 80f), 1f, Color.CYAN)
         var text = ""
         for (step in steps + fallback) {
             if (step == currentStep) {
@@ -113,6 +116,6 @@ class RetryableViableStepPlan(
             text += "#".repeat((expiration - time).millis.toInt() / 50)
         }
 
-        renderer.drawString2d(text, Color.WHITE, Point(400, 100), 1, 1)
+        renderer.drawText2D(text, Vector2(400f, 100f), 1f, Color.WHITE)
     }
 }

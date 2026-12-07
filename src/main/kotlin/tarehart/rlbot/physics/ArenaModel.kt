@@ -1,7 +1,7 @@
 package tarehart.rlbot.physics
 
-import rlbot.render.NamedRenderer
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.BotHouse
 import tarehart.rlbot.input.CarData
@@ -14,7 +14,6 @@ import tarehart.rlbot.planning.SoccerGoal
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
-import java.awt.Color
 import java.util.concurrent.ExecutionException
 import java.util.stream.Collectors
 import kotlin.math.abs
@@ -161,7 +160,7 @@ class ArenaModel {
             return kotlin.math.abs(position.y) > BACK_WALL
         }
 
-        private var cachedPath = BallPath(BallSlice(Vector3.ZERO, GameTime.zero(), Vector3.ZERO, Vector3.ZERO))
+        private var cachedPath = BallPredictorHelper.EMPTY_PATH
 
         private fun isCachedPathValid(start: BallSlice): Boolean {
             val prevPath = cachedPath
@@ -179,7 +178,7 @@ class ArenaModel {
             return false
         }
 
-        private val pathRenderer = NamedRenderer("reliefBotBallPath")
+        private val pathRenderer = Renderer(BotHouse.rlbot, "reliefBotBallPath")
         private var rainbowCount = 0
 
         fun predictBallPath(input: AgentInput): BallPath {
@@ -189,9 +188,9 @@ class ArenaModel {
                     if (!isCachedPathValid(slice)) {
                         cachedPath = BallPredictorHelper.predictPath()
                         if (BotHouse.debugMode) {
-                            pathRenderer.startPacket()
+                            pathRenderer.begin()
                             RenderUtil.drawBallPath(pathRenderer, cachedPath, input.time.plusSeconds(6), RenderUtil.rainbowColor(rainbowCount++), 10)
-                            pathRenderer.finishAndSend()
+                            pathRenderer.end()
                         }
                     }
                     return cachedPath

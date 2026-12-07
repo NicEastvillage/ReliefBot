@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.strikes
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.math.Plane
@@ -7,7 +8,6 @@ import tarehart.rlbot.math.Ray
 import tarehart.rlbot.math.VectorUtil
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.physics.ArenaModel
-import java.awt.Color
 
 class DropshotWallKick : KickStrategy {
 
@@ -39,14 +39,14 @@ class DropshotWallKick : KickStrategy {
             hit?.let {
                 if (Math.abs(it.direction.dotProduct(wallPlane.normal)) > .99) {
                     // We're hitting a plane square on.
-                    car.renderer.drawLine3d(Color.ORANGE, car.position, it.position)
+                    car.renderer.drawLine3D(car.position.toPacket(), it.position.toPacket(), Color.ORANGE)
                 }
 
             }
         }
 
         ArenaModel.wallIntersectionPoints.forEach {
-            car.renderer.drawLine3d(Color.LIGHT_GRAY, car.position, it.withZ(car.position.z))
+            car.renderer.drawLine3D(car.position.toPacket(), it.withZ(car.position.z).toPacket(), Color(180, 180, 180))
         }
 
         return easyKick

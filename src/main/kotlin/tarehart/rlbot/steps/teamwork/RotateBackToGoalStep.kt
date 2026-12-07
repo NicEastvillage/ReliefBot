@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.teamwork
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -16,8 +17,6 @@ import tarehart.rlbot.steps.NestedPlanStep
 import tarehart.rlbot.steps.UnfailingStep
 import tarehart.rlbot.tuning.BotLog.println
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
-import java.awt.Point
 import kotlin.math.sign
 
 /**
@@ -66,7 +65,8 @@ class RotateBackToGoalStep: NestedPlanStep() {
 
         val angleError = currentApproachToGoal.correctionAngle(idealApproachToGoal) * -sign(attractor.x) * -car.team.side
 
-        car.renderer.drawString2d("Angle error: $angleError", Color.WHITE, Point(100, 100), 2, 2)
+        // TODO East: Are renderers using screen or pixel space?
+        car.renderer.drawText2D("Angle error: $angleError", rlbot.commons.math.Vector2(100f, 100f), 2f, Color.WHITE)
 
         val attractorScale = angleError.coerceAtLeast(0F) * 20
         val goalCenterScale = (10 - angleError).coerceAtLeast(0F)
@@ -77,7 +77,7 @@ class RotateBackToGoalStep: NestedPlanStep() {
         val waypoint = carPosition + direction
         val boostGreedWaypoint = BoostAdvisor.getBoostWaypoint(car, waypoint) ?: waypoint
 
-        car.renderer.drawLine3d(Color.GREEN, car.position, waypoint.withZ(car.position.z))
+        car.renderer.drawLine3D(car.position.toPacket(), waypoint.withZ(car.position.z).toPacket(), Color.GREEN)
         RenderUtil.drawSphere(car.renderer, attractor.withZ(3), 3, Color.BLUE)
 
         SteerUtil.getSensibleFlip(car, boostGreedWaypoint, safeFlipRange)?.let {

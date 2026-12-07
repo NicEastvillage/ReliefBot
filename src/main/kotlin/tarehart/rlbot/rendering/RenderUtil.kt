@@ -1,6 +1,7 @@
 package tarehart.rlbot.rendering
 
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.math.BallSlice
 import tarehart.rlbot.math.Circle
@@ -13,7 +14,6 @@ import tarehart.rlbot.physics.DistancePlot
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
 import tarehart.rlbot.ui.DisplayFlags
-import java.awt.Color
 import java.util.*
 import kotlin.math.max
 import kotlin.math.min
@@ -29,15 +29,15 @@ object RenderUtil {
         val minorAxis = plane.normal.crossProduct(majorAxisNormalized).scaled(extent.toFloat())
         val majorAxis = majorAxisNormalized.scaled(extent.toFloat())
 
-        val p1 = plane.position + majorAxis + minorAxis
-        val p2 = plane.position + majorAxis - minorAxis
-        val p3 = plane.position - majorAxis - minorAxis
-        val p4 = plane.position - majorAxis + minorAxis
+        val p1 = (plane.position + majorAxis + minorAxis).toPacket()
+        val p2 = (plane.position + majorAxis - minorAxis).toPacket()
+        val p3 = (plane.position - majorAxis - minorAxis).toPacket()
+        val p4 = (plane.position - majorAxis + minorAxis).toPacket()
 
-        renderer.drawLine3d(color, p1, p2)
-        renderer.drawLine3d(color, p2, p3)
-        renderer.drawLine3d(color, p3, p4)
-        renderer.drawLine3d(color, p4, p1)
+        renderer.drawLine3D(p1, p2, color)
+        renderer.drawLine3D(p2, p3, color)
+        renderer.drawLine3D(p3, p4, color)
+        renderer.drawLine3D(p4, p1, color)
     }
 
     fun drawImpact(renderer: Renderer, tipPosition: Vector3, force: Vector3, color: Color) {
@@ -49,26 +49,27 @@ object RenderUtil {
         val minorAxis = forceNormal.crossProduct(majorAxisNormalized).scaled(extent)
         val majorAxis = majorAxisNormalized.scaled(extent)
 
-        val p1 = tipPosition - force + majorAxis + minorAxis
-        val p2 = tipPosition - force + majorAxis - minorAxis
-        val p3 = tipPosition - force - majorAxis - minorAxis
-        val p4 = tipPosition - force - majorAxis + minorAxis
+        val p1 = (tipPosition - force + majorAxis + minorAxis).toPacket()
+        val p2 = (tipPosition - force + majorAxis - minorAxis).toPacket()
+        val p3 = (tipPosition - force - majorAxis - minorAxis).toPacket()
+        val p4 = (tipPosition - force - majorAxis + minorAxis).toPacket()
+        val tipPositionP = tipPosition.toPacket()
 
-        renderer.drawLine3d(color, p1, tipPosition)
-        renderer.drawLine3d(color, p2, tipPosition)
-        renderer.drawLine3d(color, p3, tipPosition)
-        renderer.drawLine3d(color, p4, tipPosition)
+        renderer.drawLine3D(p1, tipPositionP, color)
+        renderer.drawLine3D(p2, tipPositionP, color)
+        renderer.drawLine3D(p3, tipPositionP, color)
+        renderer.drawLine3D(p4, tipPositionP, color)
     }
 
     fun drawBallPath(renderer: Renderer, ballPath: BallPath, endTime: GameTime, color: Color, step: Int = 1) {
-        if(DisplayFlags[DisplayFlags.BALL_PATH] == 1) {
+        if (DisplayFlags[DisplayFlags.BALL_PATH] == 1) {
             var prevSlice = ballPath.startPoint
             var slice: BallSlice
             var i = step
             while (prevSlice.time < endTime && i < ballPath.slices.size) {
                 slice = ballPath.slices[i]
 
-                renderer.drawLine3d(color, prevSlice.space, slice.space)
+                renderer.drawLine3D(prevSlice.space.toPacket(), slice.space.toPacket(), color)
                 i += step
                 prevSlice = slice
             }
@@ -82,7 +83,7 @@ object RenderUtil {
 
         if(DisplayFlags[DisplayFlags.CAR_PATH] == 1) {
             for (i in step until points.size step step) {
-                renderer.drawLine3d(color, points[i - step], points[i])
+                renderer.drawLine3D(points[i - step].toPacket(), points[i].toPacket(), color)
             }
         }
     }
@@ -98,13 +99,13 @@ object RenderUtil {
         val d3 = Vector3(-diag, -diag, diag)
         val d4 = Vector3(-diag, diag, -diag)
 
-        renderer.drawLine3d(color, position - x, position + x)
-        renderer.drawLine3d(color, position - y, position + y)
-        renderer.drawLine3d(color, position - z, position + z)
-        renderer.drawLine3d(color, position - d1, position + d1)
-        renderer.drawLine3d(color, position - d2, position + d2)
-        renderer.drawLine3d(color, position - d3, position + d3)
-        renderer.drawLine3d(color, position - d4, position + d4)
+        renderer.drawLine3D((position - x).toPacket(), (position + x).toPacket(), color)
+        renderer.drawLine3D((position - y).toPacket(), (position + y).toPacket(), color)
+        renderer.drawLine3D((position - z).toPacket(), (position + z).toPacket(), color)
+        renderer.drawLine3D((position - d1).toPacket(), (position + d1).toPacket(), color)
+        renderer.drawLine3D((position - d2).toPacket(), (position + d2).toPacket(), color)
+        renderer.drawLine3D((position - d3).toPacket(), (position + d3).toPacket(), color)
+        renderer.drawLine3D((position - d4).toPacket(), (position + d4).toPacket(), color)
     }
 
     fun drawCircle(renderer: Renderer, circle: Circle, height: Number, color: Color) {
@@ -123,7 +124,7 @@ object RenderUtil {
             val current = center + cursor
             val next = center + nextCursor
             if (!(current - next).isZero) {
-                renderer.drawLine3d(color, current.withZ(height), next.withZ(height))
+                renderer.drawLine3D(current.withZ(height).toPacket(), next.withZ(height).toPacket(), color)
             }
             cursor = nextCursor
         }
@@ -147,7 +148,7 @@ object RenderUtil {
         while (radians < Math.PI * 2) {
             radians += Math.PI / 8
             val nextCursor = VectorUtil.rotateVector(cursor, Math.PI.toFloat() / 8)
-            renderer.drawLine3d(color, (flatCenter + cursor).withZ(sliceHeight), (flatCenter + nextCursor).withZ(sliceHeight))
+            renderer.drawLine3D((flatCenter + cursor).withZ(sliceHeight).toPacket(), (flatCenter + nextCursor).withZ(sliceHeight).toPacket(), color)
             cursor = nextCursor
         }
     }
@@ -155,10 +156,10 @@ object RenderUtil {
     private val RAND = Random()
 
     fun randomColor(): Color {
-        return Color.getHSBColor(RAND.nextFloat(), 1F, 0.7F)
+        return Color.fromHSV(RAND.nextFloat(), 1F, 0.7F, 255)
     }
 
-    private val RAINBOW_COLORS = listOf(Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA)
+    private val RAINBOW_COLORS = listOf(Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.PURPLE)
     fun rainbowColor(index: Int): Color {
         return RAINBOW_COLORS[index % RAINBOW_COLORS.size]
     }

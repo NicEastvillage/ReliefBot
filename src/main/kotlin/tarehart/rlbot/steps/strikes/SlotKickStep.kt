@@ -1,6 +1,6 @@
 package tarehart.rlbot.steps.strikes
 
-import rlbot.render.NamedRenderer
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.input.CarData
@@ -24,7 +24,6 @@ import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog
 import tarehart.rlbot.tuning.BotLog.println
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
 import kotlin.math.min
 
 /**
@@ -96,7 +95,7 @@ open class SlotKickStep(private val kickStrategy: KickStrategy) : NestedPlanStep
 
             for ((index, chipOption) in chipOptions.withIndex()) {
                 val color = RenderUtil.rainbowColor(index)
-                car.renderer.drawLine3d(color, intercept.ballSlice.space, intercept.ballSlice.space + chipOption.velocity)
+                car.renderer.drawLine3D(intercept.ballSlice.space.toPacket(), (intercept.ballSlice.space + chipOption.velocity).toPacket(), color)
                 chipOption.carSlice.render(car.renderer, color)
             }
         }
@@ -207,14 +206,18 @@ open class SlotKickStep(private val kickStrategy: KickStrategy) : NestedPlanStep
         val start = slotStart
         val end = slotEnd ?: return
         if (start != null) {
-            car.renderer.drawLine3d(Color.GREEN, start, end)
+            car.renderer.drawLine3D(start.toPacket(), end.toPacket(), Color.GREEN)
         } else {
-            car.renderer.drawLine3d(Color.ORANGE,
-                    car.position,
-                    car.position.plus(car.orientation.noseVector.scaledToMagnitude(5)))
-            car.renderer.drawLine3d(Color.ORANGE,
-                    car.position,
-                    car.position.plus((end - car.position).withZ(0).scaledToMagnitude(5)))
+            car.renderer.drawLine3D(
+                car.position.toPacket(),
+                car.position.plus(car.orientation.noseVector.scaledToMagnitude(5)).toPacket(),
+                Color.ORANGE
+            )
+            car.renderer.drawLine3D(
+                car.position.toPacket(),
+                car.position.plus((end - car.position).withZ(0).scaledToMagnitude(5)).toPacket(),
+                Color.ORANGE
+            )
         }
     }
 

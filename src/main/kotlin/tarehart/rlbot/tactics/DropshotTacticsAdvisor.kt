@@ -8,6 +8,7 @@ import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.physics.ArenaModel
 import tarehart.rlbot.physics.BallPhysics
 import tarehart.rlbot.planning.*
+import tarehart.rlbot.quickchat.QuickChatManager
 import tarehart.rlbot.routing.PositionFacing
 import tarehart.rlbot.steps.CatchBallStep
 import tarehart.rlbot.steps.GetOnOffenseStep
@@ -19,7 +20,7 @@ import tarehart.rlbot.steps.wall.DescendFromWallStep
 import tarehart.rlbot.steps.wall.WallTouchStep
 import tarehart.rlbot.time.Duration
 
-class DropshotTacticsAdvisor: TacticsAdvisor {
+class DropshotTacticsAdvisor(protected val quickChatting: QuickChatManager): TacticsAdvisor {
 
     override fun suitableGameModes(): Set<GameMode> {
         return setOf(GameMode.DROPSHOT)
@@ -54,7 +55,7 @@ class DropshotTacticsAdvisor: TacticsAdvisor {
 
                 if (situation.teamPlayerWithInitiative?.car == input.myCarData && DemolishEnemyStep.hasEnoughBoost(car)) {
                     return Plan(Posture.OFFENSIVE)
-                            .withStep(DemolishEnemyStep())
+                            .withStep(DemolishEnemyStep(quickChatting))
                 }
 
                 return Plan(Posture.NEUTRAL).withStep(GetOnOffenseStep())

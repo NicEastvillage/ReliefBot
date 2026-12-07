@@ -1,6 +1,7 @@
 package tarehart.rlbot.steps.strikes
 
-import rlbot.render.Renderer
+import rlbot.commons.render.Color
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.intercept.Intercept
 import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.physics.ArenaModel
@@ -11,7 +12,6 @@ import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.routing.waypoint.PreKickWaypoint
 import tarehart.rlbot.ui.ArenaDisplay
 import java.awt.BasicStroke
-import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Line2D
 
@@ -25,18 +25,18 @@ class DirectedKickPlan (
     val desiredBallVelocity = chipOption.velocity
 
     fun drawDebugInfo(graphics: Graphics2D) {
-        graphics.color = Color(73, 111, 73)
+        graphics.color = java.awt.Color(73, 111, 73)
         val ball = intercept.ballSlice.space
         ArenaDisplay.drawBall(ball, graphics, graphics.color)
         graphics.stroke = BasicStroke(1f)
 
-        graphics.color = Color(200, 0, 0)
+        graphics.color = java.awt.Color(200, 0, 0)
         graphics.draw(Line2D.Float(ball.x, ball.y, ball.x + plannedKickForce.x * .4F, ball.y + plannedKickForce.y * .4F))
 
-        graphics.color = Color(100, 30, 200)
+        graphics.color = java.awt.Color(100, 30, 200)
         graphics.draw(Line2D.Float(ball.x, ball.y, ball.x + desiredBallVelocity.x * .4F, ball.y + desiredBallVelocity.y * .4F))
 
-        graphics.color = Color(0, 0, 0)
+        graphics.color = java.awt.Color(0, 0, 0)
 
         val (x, y) = launchPad.position
         val crossSize = 2
@@ -48,6 +48,6 @@ class DirectedKickPlan (
         launchPad.renderDebugInfo(renderer)
 
         val anticipatedContactPoint = intercept.ballSlice.space - plannedKickForce.scaledToMagnitude(ArenaModel.BALL_RADIUS)
-        RenderUtil.drawImpact(renderer, anticipatedContactPoint, plannedKickForce.scaled(0.5F), Color(1.0f, 0.4f, 0.4f))
+        RenderUtil.drawImpact(renderer, anticipatedContactPoint, plannedKickForce.scaled(0.5F), Color(255, 100, 100))
     }
 }

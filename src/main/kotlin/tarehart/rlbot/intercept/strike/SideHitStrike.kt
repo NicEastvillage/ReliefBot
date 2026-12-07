@@ -1,5 +1,6 @@
 package tarehart.rlbot.intercept.strike
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.intercept.Intercept
@@ -21,7 +22,6 @@ import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog
 import tarehart.rlbot.tuning.LatencyAdvisor
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
 import kotlin.math.abs
 import kotlin.math.sign
 

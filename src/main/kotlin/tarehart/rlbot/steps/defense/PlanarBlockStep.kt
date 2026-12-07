@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.defense
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -18,7 +19,6 @@ import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.steps.NestedPlanStep
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.ManeuverMath
-import java.awt.Color
 
 class PlanarBlockStep: NestedPlanStep() {
 

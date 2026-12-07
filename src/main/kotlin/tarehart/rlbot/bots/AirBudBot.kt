@@ -6,6 +6,6 @@ import tarehart.rlbot.tactics.TacticsAdvisor
 class AirBudBot(playerIndex: Int, team: Int, name: String) : TacticalBot(playerIndex, team, name) {
 
     override fun getNewTacticsAdvisor(input: AgentInput): TacticsAdvisor {
-        return AirBudTacticsAdvisor(input)
+        return AirBudTacticsAdvisor(quickChatting)
     }
 }

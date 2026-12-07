@@ -1,11 +1,9 @@
 package tarehart.rlbot.planning
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
-import tarehart.rlbot.carpredict.AccelerationModel
 import tarehart.rlbot.input.CarData
-import tarehart.rlbot.intercept.strike.ChipStrike
 import tarehart.rlbot.math.Plane
-import tarehart.rlbot.math.SpaceTime
 import tarehart.rlbot.math.VectorUtil
 import tarehart.rlbot.math.vector.Vector2
 import tarehart.rlbot.math.vector.Vector3
@@ -16,11 +14,9 @@ import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.routing.BoostAdvisor
 import tarehart.rlbot.tactics.GameMode
 import tarehart.rlbot.tactics.TacticsTelemetry
-import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.ManeuverMath
 import tarehart.rlbot.ui.DisplayFlags
-import java.awt.Color
-import java.util.*
+
 
 object StandardSteering {
 
@@ -46,7 +42,7 @@ object StandardSteering {
         } else {
             adjustedPosition =
                     if (!detourForBoost || car.boost > 99.0) position // This keeps us from swerving all around during unlimited boost games
-                    else Optional.ofNullable(BoostAdvisor.getBoostWaypoint(car, position)).orElse(position)
+                    else BoostAdvisor.getBoostWaypoint(car, position) ?: position
         }
 
         val correctionAngle = SteerUtil.getCorrectionAngleRad(car, adjustedPosition)

@@ -1,7 +1,6 @@
 package tarehart.rlbot.tactics
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.RumbleOption
+import rlbot.flat.MatchConfigurationT
 
 
 enum class GameMode {
@@ -17,32 +16,25 @@ object GameModeSniffer {
 
     private var gameMode: GameMode? = null
 
-    fun getGameMode(): GameMode {
+    fun initialize(config: MatchConfigurationT) {
+        val mode = config.gameMode
 
-        gameMode?.let {
-            return it
-        }
-
-        val matchSettings = RLBotDll.getMatchSettings()
-        val mode = matchSettings.gameMode()
-
-        if (mode == rlbot.flat.GameMode.Dropshot) {
-            gameMode = GameMode.DROPSHOT
+        gameMode = if (mode == rlbot.flat.GameMode.Dropshot) {
+            GameMode.DROPSHOT
         } else if (mode == rlbot.flat.GameMode.Hoops) {
-            gameMode = GameMode.HOOPS
+            GameMode.HOOPS
         } else if (mode == rlbot.flat.GameMode.Heatseeker){
-            gameMode = GameMode.HEATSEEKER
+            GameMode.HEATSEEKER
         } else if (mode.toInt() == 6) {
-            gameMode = GameMode.GRIDIRON
+            GameMode.GRIDIRON
+        } else if (config.mutators.rumble == rlbot.flat.RumbleMutator.SpikeRush) {
+            GameMode.SPIKE_RUSH
         } else {
-            gameMode = GameMode.SOCCER
+            GameMode.SOCCER
         }
-
-        if (matchSettings.mutatorSettings().rumbleOption() == RumbleOption.Spike_Rush) {
-            gameMode = GameMode.SPIKE_RUSH
-        }
-
-        return gameMode ?: GameMode.SOCCER
     }
 
+    fun getGameMode(): GameMode {
+        return gameMode ?: GameMode.SOCCER
+    }
 }

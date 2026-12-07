@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -14,7 +15,6 @@ import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.routing.BoostAdvisor
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog.println
-import java.awt.Color
 
 class GetBoostStep : NestedPlanStep() {
     private var targetLocation: BoostPad? = null
@@ -52,7 +52,7 @@ class GetBoostStep : NestedPlanStep() {
         val targetLoc = targetLocation ?: return null
 
         RenderUtil.drawCircle(car.renderer, Circle(targetLoc.location.flatten(), 2), 2, Color.GREEN)
-        car.renderer.drawLine3d(Color.GREEN, car.position, targetLoc.location.withZ(2))
+        car.renderer.drawLine3D(car.position.toPacket(), targetLoc.location.withZ(2).toPacket(), Color.GREEN)
 
         val distance = SteerUtil.getDistanceFromCar(car, targetLoc.location)
 

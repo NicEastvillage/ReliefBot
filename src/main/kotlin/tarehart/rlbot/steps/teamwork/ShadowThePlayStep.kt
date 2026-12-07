@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.teamwork
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.math.SpaceTime
@@ -10,7 +11,6 @@ import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.steps.NestedPlanStep
 import tarehart.rlbot.steps.UnfailingStep
 import tarehart.rlbot.tuning.BotLog.println
-import java.awt.Color
 
 class ShadowThePlayStep: NestedPlanStep(), UnfailingStep {
 
@@ -46,7 +46,7 @@ class ShadowThePlayStep: NestedPlanStep(), UnfailingStep {
         idealPosition = ArenaModel.clampPosition(idealPosition, 5.0)
 
         RenderUtil.drawSphere(car.renderer, idealPosition.withZ(1.0), 0.6, Color.WHITE)
-        car.renderer.drawLine3d(Color.WHITE, car.position, idealPosition.withZ(1.0))
+        car.renderer.drawLine3D(car.position.toPacket(), idealPosition.withZ(1.0).toPacket(), Color.WHITE)
 
         SteerUtil.getSensibleFlip(car, idealPosition)?.let {
             println("Front flip toward shadowing play", bundle.agentInput.playerIndex)

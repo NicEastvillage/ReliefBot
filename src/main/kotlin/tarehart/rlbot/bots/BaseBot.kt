@@ -17,13 +17,13 @@ import tarehart.rlbot.planning.GoalUtil
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.Posture
 import tarehart.rlbot.planning.ZonePlan
+import tarehart.rlbot.quickchat.QuickChatManager
 import tarehart.rlbot.steps.WaitForActive
 import tarehart.rlbot.tactics.GameMode
 import tarehart.rlbot.tactics.GameModeSniffer
 import tarehart.rlbot.tuning.BotLog
 import tarehart.rlbot.ui.DisplayFlags
 import tarehart.rlbot.ui.ScreenResolution
-import java.awt.Point
 import java.time.Instant
 import javax.swing.ButtonGroup
 import javax.swing.JMenu
@@ -49,9 +49,9 @@ abstract class BaseBot(
     private var previousTime = Instant.now()
     private val planRenderer = Renderer(BotHouse.rlbot, "baseBotPlanRenderer$playerIndex")
     private var isGameModeInitialized = false
+    internal val quickChatting = QuickChatManager(playerIndex, team)
     internal val renderer = Renderer(BotHouse.rlbot, "baseBotDefaultRenderer$playerIndex")
 
-    private var selfDestruct = false
     var debugMode: Boolean = false
         get() = BotHouse.debugMode
     open var loaded = false
@@ -86,12 +86,10 @@ abstract class BaseBot(
     }
 
     override fun onMatchCommReceived(comm: MatchCommT?) {
-        // TODO EAST?
+        quickChatting.process(comm!!)
     }
 
     override fun getOutput(request: GamePacketT?, ballPrediction: BallPredictionT?): AgentOutput {
-
-        if (selfDestruct) throw ThreadDeath()
 
         val timeBefore = Instant.now()
 

@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.strikes
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -25,7 +26,6 @@ import tarehart.rlbot.steps.NestedPlanStep
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog.println
 import java.awt.BasicStroke
-import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Line2D
 
@@ -131,7 +131,7 @@ class InterceptStep(
         super.drawDebugInfo(graphics)
 
         chosenIntercept?.let {
-            graphics.color = Color(214, 136, 29)
+            graphics.color = java.awt.Color(214, 136, 29)
             graphics.stroke = BasicStroke(1f)
             val (x, y) = it.space.flatten()
             val crossSize = 2

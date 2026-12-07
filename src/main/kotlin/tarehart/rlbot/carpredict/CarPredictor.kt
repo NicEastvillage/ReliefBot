@@ -1,6 +1,6 @@
 package tarehart.rlbot.carpredict
 
-import rlbot.render.Renderer
+import rlbot.commons.render.Renderer
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.input.CarData
 import tarehart.rlbot.input.CarOrientation

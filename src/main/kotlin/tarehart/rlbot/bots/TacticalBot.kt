@@ -1,5 +1,6 @@
 package tarehart.rlbot.bots
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
@@ -8,7 +9,6 @@ import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.SteerUtil
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.tactics.*
-import java.awt.Color
 
 abstract class TacticalBot(playerIndex: Int, team: Int, name: String) : BaseBot(playerIndex, team, name) {
 
@@ -72,27 +72,27 @@ abstract class TacticalBot(playerIndex: Int, team: Int, name: String) : BaseBot(
         return when (gameMode) {
             GameMode.SOCCER -> {
                 println("Game Mode: Soccar")
-                SoccerTacticsAdvisor(input)
+                SoccerTacticsAdvisor(quickChatting)
             }
             GameMode.DROPSHOT -> {
                 println("Game Mode: Dropshot")
-                DropshotTacticsAdvisor()
+                DropshotTacticsAdvisor(quickChatting)
             }
             GameMode.HOOPS -> {
                 println("Game Mode: Hoops")
-                HoopsTacticsAdvisor()
+                HoopsTacticsAdvisor(quickChatting)
             }
             GameMode.SPIKE_RUSH -> {
                 println("Game Mode: Spike Rush")
-                SpikeRushTacticsAdvisor()
+                SpikeRushTacticsAdvisor(quickChatting)
             }
             GameMode.HEATSEEKER -> {
                 println("Game Mode: Heat Seeker")
-                SoccerTacticsAdvisor(input)
+                SoccerTacticsAdvisor(quickChatting)
             }
             GameMode.GRIDIRON -> {
                 println("Game Mode: Gridiron")
-                SpikeRushTacticsAdvisor()
+                SpikeRushTacticsAdvisor(quickChatting)
             }
         }
     }

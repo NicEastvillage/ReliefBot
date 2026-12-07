@@ -1,7 +1,6 @@
 package tarehart.rlbot.steps.demolition
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.QuickChatSelection
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -12,6 +11,8 @@ import tarehart.rlbot.math.vector.Vector3
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.SetPieces
 import tarehart.rlbot.planning.SteerUtil
+import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.rendering.RenderUtil
 import tarehart.rlbot.steps.NestedPlanStep
 import tarehart.rlbot.steps.blind.BlindStep
@@ -19,10 +20,9 @@ import tarehart.rlbot.tactics.SpikeRushTacticsAdvisor
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.time.GameTime
 import tarehart.rlbot.tuning.BotLog
-import java.awt.Color
 import java.lang.Math.random
 
-class DemolishEnemyStep(val isAdversityBot: Boolean = false, val specificTarget: CarData? = null,
+class DemolishEnemyStep(val quickChatting: QuickChatManager, val isAdversityBot: Boolean = false, val specificTarget: CarData? = null,
                         val requireSupersonic: Boolean = true, private val isSpikeRush: Boolean = false) : NestedPlanStep() {
 
     enum class DemolishPhase {
@@ -72,36 +72,35 @@ class DemolishEnemyStep(val isAdversityBot: Boolean = false, val specificTarget:
         // Only emit chat when we have just made a transition.
         if (previousChatType == desiredChat) return
 
-        when(desiredChat) {
+        when (desiredChat) {
             ChatProgression.Incoming -> {
-                val incomingChatOptions = arrayOf(QuickChatSelection.Information_InPosition, QuickChatSelection.Information_Incoming)
-                RLBotDll.sendQuickChat(playerIndex, false, incomingChatOptions.random())
+                val incomingChatOptions = arrayOf(QuickChatValues.IN_POSITION, QuickChatValues.INCOMING)
+                quickChatting.send(incomingChatOptions.random(), false)
             }
             ChatProgression.Demoing -> {
                 val demoingChatOptions = arrayOf(
-                        QuickChatSelection.Custom_Useful_Demoing
-                        // , QuickChatSelection.Information_NeedBoost
-                        , QuickChatSelection.Apologies_MyFault
-                        , QuickChatSelection.Custom_Toxic_404NoSkill
-                        , QuickChatSelection.Custom_Toxic_DeAlloc
+                    QuickChatValues.DEMOING
+                        , QuickChatValues.MY_FAULT
+                        , QuickChatValues.SKILL_NOT_FOUND_404
+                        , QuickChatValues.DEALLOCATE_YOURSELF
                 )
-                RLBotDll.sendQuickChat(playerIndex, false, demoingChatOptions.random())
+                quickChatting.send(demoingChatOptions.random(), false)
             }
             ChatProgression.Quip -> {
                 val quipChatOptions = arrayOf(
-                    QuickChatSelection.Compliments_NiceBlock
-                        , QuickChatSelection.Reactions_Siiiick
-                        , QuickChatSelection.Reactions_Savage
-                        , QuickChatSelection.Reactions_Calculated
-                        , QuickChatSelection.Apologies_Oops
-                        , QuickChatSelection.PostGame_ThatWasFun
-                        , QuickChatSelection.Custom_Toxic_GitGut
-                        , QuickChatSelection.Custom_Toxic_WasteCPU
-                        , QuickChatSelection.PostGame_Gg
-                        , QuickChatSelection.Compliments_WhatAPlay
-                        , QuickChatSelection.PostGame_Rematch
+                    QuickChatValues.NICE_BLOCK
+                        , QuickChatValues.SIIIICK
+                        , QuickChatValues.SAVAGE
+                        , QuickChatValues.CALCULATED
+                        , QuickChatValues.OOPS
+                        , QuickChatValues.THAT_WAS_FUN
+                        , QuickChatValues.GIT_GUD
+                        , QuickChatValues.WASTE_OF_CPU
+                        , QuickChatValues.GG
+                        , QuickChatValues.WHAT_A_PLAY
+                        , QuickChatValues.REMATCH
                 )
-                RLBotDll.sendQuickChat(playerIndex, false, quipChatOptions.random())
+                quickChatting.send(quipChatOptions.random(), false)
             }
         }
 

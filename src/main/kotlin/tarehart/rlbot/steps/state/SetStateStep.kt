@@ -1,12 +1,12 @@
 package tarehart.rlbot.steps.state
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.gamestate.GameState
+import rlbot.flat.DesiredGameStateT
 import tarehart.rlbot.AgentOutput
+import tarehart.rlbot.BotHouse
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.steps.StandardStep
 
-class SetStateStep(private val gameState: GameState) : StandardStep() {
+class SetStateStep(private val gameState: DesiredGameStateT) : StandardStep() {
     override val situation = "Setting state"
     private var stateHasBeenSet = false
 
@@ -14,7 +14,7 @@ class SetStateStep(private val gameState: GameState) : StandardStep() {
         if (stateHasBeenSet)
             return null
 
-        RLBotDll.setGameState(gameState.buildPacket())
+        BotHouse.rlbot.sendGameState(gameState)
         stateHasBeenSet = true
         return AgentOutput()
     }

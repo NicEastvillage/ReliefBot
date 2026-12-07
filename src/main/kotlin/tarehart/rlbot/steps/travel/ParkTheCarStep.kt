@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.travel
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
@@ -17,7 +18,6 @@ import tarehart.rlbot.steps.blind.BlindStep
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.ManeuverMath
 import java.awt.BasicStroke
-import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Line2D
 import kotlin.math.abs
@@ -197,7 +197,7 @@ class ParkTheCarStep(private val targetFunction: (AgentInput) -> PositionFacing?
         super.drawDebugInfo(graphics)
 
         target?.let {
-            graphics.color = Color(75, 214, 214)
+            graphics.color = java.awt.Color(75, 214, 214)
             graphics.stroke = BasicStroke(1f)
             val position = it.position
             val crossSize = 2

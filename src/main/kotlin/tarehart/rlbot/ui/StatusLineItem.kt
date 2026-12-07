@@ -26,7 +26,7 @@ class StatusLineItem(team: Team, val playerIndex: Int, private val detailsPanel:
         this.add(flagAll)
 
         // Setup the names of all of the buttons
-        botDescription.text = "Player " + playerIndex + " - " + team.name.toLowerCase()
+        botDescription.text = "Player " + playerIndex + " - " + team.name.lowercase()
         detailsButton.text = "Details"
         displayFlagsButton.text = "Display Config"
         flagAll.text = "Toggle All"

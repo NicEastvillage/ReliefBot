@@ -70,11 +70,11 @@ class PlainReadout {
         var filterValue: String? = logFilter.text
         if (filterValue != null && filterValue.isNotEmpty()) {
             val newLog = StringBuilder()
-            filterValue = filterValue.toLowerCase()
+            filterValue = filterValue.lowercase()
             val splitLog = log.split("\n".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
 
             for (i in splitLog.indices) {
-                if (splitLog[i].toLowerCase().contains(filterValue)) {
+                if (splitLog[i].lowercase().contains(filterValue)) {
                     newLog.append(splitLog[i] + "\n")
                 }
             }

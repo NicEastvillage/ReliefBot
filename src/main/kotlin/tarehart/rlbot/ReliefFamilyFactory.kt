@@ -37,6 +37,8 @@ object ReliefFamilyFactory : BotFactory {
             newBot = ReliefBot(index, team, name)
         }
 
+        // TODO East: Custom loadout color for relief
+
         BotHouse.registerBot(newBot)
 
         return newBot

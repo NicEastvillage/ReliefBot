@@ -1,5 +1,6 @@
 package tarehart.rlbot.steps.wall
 
+import rlbot.commons.render.Color
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.carpredict.AccelerationModel
@@ -21,7 +22,6 @@ import tarehart.rlbot.tactics.GameMode
 import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog.println
 import tarehart.rlbot.ui.ArenaDisplay
-import java.awt.Color
 import java.awt.Graphics2D
 
 class WallTouchStep : NestedPlanStep() {
@@ -102,7 +102,7 @@ class WallTouchStep : NestedPlanStep() {
         super.drawDebugInfo(graphics)
 
         latestIntercept?.let {
-            ArenaDisplay.drawBall(it.space, graphics, LOVELY_TEAL)
+            ArenaDisplay.drawBall(it.space, graphics, LOVELY_TEAL_AWT)
         }
     }
 
@@ -111,6 +111,7 @@ class WallTouchStep : NestedPlanStep() {
         val WALL_DEPART_SPEED = 10.0
         private val MIN_HEIGHT = 5.0
         private val LOVELY_TEAL = Color(16, 194, 140)
+        private val LOVELY_TEAL_AWT = java.awt.Color(16, 194, 140)
 
         private fun isBallOnWall(car: CarData, ballPosition: SpaceTime): Boolean {
             return ballPosition.space.z > MIN_HEIGHT && ArenaModel.getDistanceFromWall(ballPosition.space) <= ACCEPTABLE_WALL_DISTANCE

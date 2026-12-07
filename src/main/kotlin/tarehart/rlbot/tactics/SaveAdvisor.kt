@@ -1,7 +1,5 @@
 package tarehart.rlbot.tactics
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.QuickChatSelection
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.math.BallSlice
 import tarehart.rlbot.math.vector.Vector3
@@ -9,6 +7,8 @@ import tarehart.rlbot.planning.GoalUtil
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.Posture
 import tarehart.rlbot.planning.RetryableViableStepPlan
+import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.steps.CatchBallStep
 import tarehart.rlbot.steps.challenge.ChallengeStep
 import tarehart.rlbot.steps.defense.GetOnDefenseStep
@@ -29,7 +29,6 @@ object SaveAdvisor {
             b -> b.tacticalSituation.scoredOnThreat != null
         }
 
-        RLBotDll.sendQuickChat(car.playerIndex, false, QuickChatSelection.Reactions_Noooo)
         if (situation.ballAdvantage.seconds < 0 &&
                 situation.expectedEnemyContact?.time?.isBefore(scoredOnThreat.time) == true &&
                 situation.distanceBallIsBehindUs < 0) {

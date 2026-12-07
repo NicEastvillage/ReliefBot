@@ -1,7 +1,5 @@
 package tarehart.rlbot.tactics
 
-import rlbot.cppinterop.RLBotDll
-import rlbot.flat.QuickChatSelection
 import tarehart.rlbot.AgentInput
 import tarehart.rlbot.AgentOutput
 import tarehart.rlbot.TacticalBundle
@@ -14,6 +12,8 @@ import tarehart.rlbot.physics.ArenaModel
 import tarehart.rlbot.planning.*
 import tarehart.rlbot.planning.Posture.NEUTRAL
 import tarehart.rlbot.planning.Posture.OFFENSIVE
+import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.steps.GetBoostStep
 import tarehart.rlbot.steps.GetOnOffenseStep
 import tarehart.rlbot.steps.GoForKickoffStep
@@ -35,7 +35,7 @@ import tarehart.rlbot.time.Duration
 import tarehart.rlbot.tuning.BotLog.println
 import tarehart.rlbot.tuning.ManeuverMath
 
-class SpikeRushTacticsAdvisor: TacticsAdvisor {
+class SpikeRushTacticsAdvisor(protected val quickChatting: QuickChatManager): TacticsAdvisor {
 
     override fun suitableGameModes(): Set<GameMode> {
         return setOf(GameMode.SPIKE_RUSH)
@@ -113,7 +113,7 @@ class SpikeRushTacticsAdvisor: TacticsAdvisor {
         }
 
         if (ballCarrier != null && ballCarrier.team != car.team && Posture.SAVE.canInterrupt(currentPlan)) {
-            return Plan(Posture.SAVE).withStep(DemolishEnemyStep(specificTarget = ballCarrier, requireSupersonic = false, isSpikeRush = true))
+            return Plan(Posture.SAVE).withStep(DemolishEnemyStep(specificTarget = ballCarrier, requireSupersonic = false, isSpikeRush = true, quickChatting = quickChatting))
         }
 
         // NOTE: Kickoffs can happen unpredictably because the bot doesn't know about goals at the moment.
@@ -142,7 +142,7 @@ class SpikeRushTacticsAdvisor: TacticsAdvisor {
 
         if (situation.scoredOnThreat != null && ballCarrier == null && Posture.SAVE.canInterrupt(currentPlan)) {
 
-            RLBotDll.sendQuickChat(car.playerIndex, false, QuickChatSelection.Reactions_Noooo)
+            quickChatting.send(QuickChatValues.NOOOO, false)
             println("Canceling current plan. Going for intercept save!", input.playerIndex)
             return Plan(Posture.SAVE).withStep(SlotKickStep(KickAbsolutelyAnywhere()))
         }
@@ -201,7 +201,7 @@ class SpikeRushTacticsAdvisor: TacticsAdvisor {
                     .withStep(GetBoostStep())
                     .withStep(ShadowThePlayStep())
                     .withStep(GetOnOffenseStep())
-                    .withStep(DemolishEnemyStep())
+                    .withStep(DemolishEnemyStep(quickChatting))
         }
 
         val raceResult = situation.ballAdvantage

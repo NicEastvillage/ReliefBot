@@ -1,10 +1,11 @@
 package tarehart.rlbot.bots
 
-import tarehart.rlbot.AgentInput
 import tarehart.rlbot.TacticalBundle
 import tarehart.rlbot.planning.FirstViableStepPlan
 import tarehart.rlbot.planning.Plan
 import tarehart.rlbot.planning.Posture
+import tarehart.rlbot.quickchat.QuickChatManager
+import tarehart.rlbot.quickchat.QuickChatValues
 import tarehart.rlbot.steps.GetBoostStep
 import tarehart.rlbot.steps.GoForKickoffStep
 import tarehart.rlbot.steps.demolition.DemolishEnemyStep
@@ -15,7 +16,7 @@ import tarehart.rlbot.steps.teamwork.RotateBackToGoalStep
 import tarehart.rlbot.tactics.*
 import tarehart.rlbot.tuning.BotLog
 
-class AdversityBotTacticsAdvisor(input: AgentInput): SoccerTacticsAdvisor(input) {
+class AdversityBotTacticsAdvisor(quickChatting: QuickChatManager): SoccerTacticsAdvisor(quickChatting) {
 
     override fun makeFreshPlan(bundle: TacticalBundle): Plan {
         val input = bundle.agentInput
@@ -29,7 +30,7 @@ class AdversityBotTacticsAdvisor(input: AgentInput): SoccerTacticsAdvisor(input)
             plan.withStep(FlexibleKickStep(KickAtEnemyGoal()))
         }
 
-        plan.withStep(DemolishEnemyStep(isAdversityBot = true))
+        plan.withStep(DemolishEnemyStep(quickChatting, isAdversityBot = true))
         plan.withStep(GetBoostStep())
         plan.withStep(FlexibleKickStep(KickAwayFromOwnGoal()))
         plan.withStep(RotateBackToGoalStep())
@@ -58,6 +59,7 @@ class AdversityBotTacticsAdvisor(input: AgentInput): SoccerTacticsAdvisor(input)
             val shouldAlwaysAttemptSave = GameModeSniffer.getGameMode() != GameMode.HEATSEEKER
             if (!teamCoveringGoal || shouldAlwaysAttemptSave) {
                 BotLog.println("Canceling current plan. Need to go for save!", input.playerIndex)
+                quickChatting.send(QuickChatValues.NOOOO, false)
                 return SaveAdvisor.planSave(bundle, situation.scoredOnThreat)
             }
         }
